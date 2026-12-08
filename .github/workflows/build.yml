@@ -57,12 +57,12 @@ jobs:
           done
           ls -la "$D" 2>&1 | tee -a build.log
 
-      - name: Build debug APK
+      - name: Build release APK (fixed signature)
         shell: bash
         run: |
           set -o pipefail
           cd "$PROJ"
-          gradle --no-daemon --stacktrace assembleDebug 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
+          gradle --no-daemon --stacktrace assembleRelease -Pldd.build=${{ github.run_number }} 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
 
       - name: Publish release
         if: success()
@@ -71,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NAME="LiveGameDubber-build${{ github.run_number }}.apk"
-          cp "$PROJ/app/build/outputs/apk/debug/app-debug.apk" "$NAME"
+          cp "$PROJ/app/build/outputs/apk/release/app-release.apk" "$NAME"
           gh release create "build-${{ github.run_number }}" "$NAME" \
             --title "Build ${{ github.run_number }}" \
             --notes "Commit ${{ github.sha }}" \
